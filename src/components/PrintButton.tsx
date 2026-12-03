@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { useWarehouse } from '../context/WarehouseContext';
 import type { Unit } from '../types';
+import { escapeHtml } from '../utils/html';
 
 export function PrintButton() {
   const { units, layout } = useWarehouse();
@@ -107,7 +108,7 @@ export function PrintButton() {
               <h3>Status Breakdown</h3>
               ${Object.entries(statusCounts).map(([status, count]) => `
                 <div class="stat-row">
-                  <span class="stat-label">${status}:</span>
+                  <span class="stat-label">${escapeHtml(status)}:</span>
                   <span>${count}</span>
                 </div>
               `).join('')}
@@ -130,7 +131,7 @@ export function PrintButton() {
           <div class="summary-box">
             ${Object.entries(zoneCounts).map(([zone, count]) => `
               <div class="stat-row">
-                <span class="stat-label">${zone}:</span>
+                <span class="stat-label">${escapeHtml(zone)}:</span>
                 <span>${count} units</span>
               </div>
             `).join('')}
@@ -226,12 +227,12 @@ export function PrintButton() {
             <tbody>
               ${units.map(unit => `
                 <tr>
-                  <td>${unit.serialNumber}</td>
-                  <td>${unit.brand}</td>
-                  <td>${unit.model}</td>
-                  <td>${unit.status}</td>
-                  <td>${unit.condition || '-'}</td>
-                  <td>${getLocationText(unit)}</td>
+                  <td>${escapeHtml(unit.serialNumber)}</td>
+                  <td>${escapeHtml(unit.brand)}</td>
+                  <td>${escapeHtml(unit.model)}</td>
+                  <td>${escapeHtml(unit.status)}</td>
+                  <td>${escapeHtml(unit.condition || '-')}</td>
+                  <td>${escapeHtml(getLocationText(unit))}</td>
                   <td>${unit.purchasePrice ? new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(unit.purchasePrice) : '-'}</td>
                   <td>${unit.createdDate ? new Date(unit.createdDate).toLocaleDateString() : '-'}</td>
                 </tr>
@@ -353,7 +354,7 @@ export function PrintUnitLabel({ unit }: { unit: Unit }) {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Location Label - ${unit.serialNumber}</title>
+          <title>Location Label - ${escapeHtml(unit.serialNumber)}</title>
           <style>
             @page {
               margin: 0;
@@ -403,7 +404,7 @@ export function PrintUnitLabel({ unit }: { unit: Unit }) {
         <body>
           <div class="label">
             <h1>WAREHOUSE INVENTORY</h1>
-            <h2>${unit.brand} ${unit.model}</h2>
+            <h2>${escapeHtml(unit.brand)} ${escapeHtml(unit.model)}</h2>
 
             <div class="qr-code">
               <img src="${qrCodeUrl}" alt="QR Code" />
@@ -411,17 +412,17 @@ export function PrintUnitLabel({ unit }: { unit: Unit }) {
 
             <div class="info">
               <strong>Serial Number:</strong><br/>
-              ${unit.serialNumber}
+              ${escapeHtml(unit.serialNumber)}
             </div>
 
             ${unit.equipmentNumber ? `
               <div class="info">
-                <strong>Equipment #:</strong> ${unit.equipmentNumber}
+                <strong>Equipment #:</strong> ${escapeHtml(unit.equipmentNumber)}
               </div>
             ` : ''}
 
             <div class="location">
-              ${getLocationText()}
+              ${escapeHtml(getLocationText())}
             </div>
 
             <div class="info" style="margin-top: 15px; font-size: 12px; color: #666;">
@@ -487,7 +488,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Unit Detail - ${unit.serialNumber}</title>
+          <title>Unit Detail - ${escapeHtml(unit.serialNumber)}</title>
           <style>
             @page { margin: 0.5in; }
             body {
@@ -549,36 +550,36 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
             <h2>Basic Information</h2>
             <div class="field">
               <span class="field-label">Serial Number:</span>
-              <span>${unit.serialNumber}</span>
+              <span>${escapeHtml(unit.serialNumber)}</span>
             </div>
             <div class="field">
               <span class="field-label">Brand:</span>
-              <span>${unit.brand}</span>
+              <span>${escapeHtml(unit.brand)}</span>
             </div>
             <div class="field">
               <span class="field-label">Model:</span>
-              <span>${unit.model}</span>
+              <span>${escapeHtml(unit.model)}</span>
             </div>
             ${unit.equipmentNumber ? `
               <div class="field">
                 <span class="field-label">Equipment Number:</span>
-                <span>${unit.equipmentNumber}</span>
+                <span>${escapeHtml(unit.equipmentNumber)}</span>
               </div>
             ` : ''}
             ${unit.fleetNumber ? `
               <div class="field">
                 <span class="field-label">Fleet Number:</span>
-                <span>${unit.fleetNumber}</span>
+                <span>${escapeHtml(unit.fleetNumber)}</span>
               </div>
             ` : ''}
             <div class="field">
               <span class="field-label">Status:</span>
-              <span class="status">${unit.status}</span>
+              <span class="status">${escapeHtml(unit.status)}</span>
             </div>
             ${unit.condition ? `
               <div class="field">
                 <span class="field-label">Condition:</span>
-                <span>${unit.condition}</span>
+                <span>${escapeHtml(unit.condition)}</span>
               </div>
             ` : ''}
           </div>
@@ -587,7 +588,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
             <h2>Location</h2>
             <div class="field">
               <span class="field-label">Location:</span>
-              <span>${getLocationText()}</span>
+              <span>${escapeHtml(getLocationText())}</span>
             </div>
           </div>
 
@@ -609,7 +610,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
               ${unit.supplier ? `
                 <div class="field">
                   <span class="field-label">Supplier:</span>
-                  <span>${unit.supplier}</span>
+                  <span>${escapeHtml(unit.supplier)}</span>
                 </div>
               ` : ''}
             </div>
@@ -618,7 +619,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
           ${unit.notes ? `
             <div class="section">
               <h2>Notes</h2>
-              <p>${unit.notes}</p>
+              <p style="white-space: pre-wrap;">${escapeHtml(unit.notes)}</p>
             </div>
           ` : ''}
 
@@ -633,7 +634,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
             ${unit.addedBy ? `
               <div class="field">
                 <span class="field-label">Added By:</span>
-                <span>${unit.addedBy}</span>
+                <span>${escapeHtml(unit.addedBy)}</span>
               </div>
             ` : ''}
             ${unit.updatedDate ? `
@@ -647,7 +648,7 @@ export function PrintUnitDetail({ unit }: { unit: Unit }) {
           ${unit.photoUrl ? `
             <div class="section">
               <h2>Photo</h2>
-              <img src="${unit.photoUrl}" alt="Unit photo" class="photo" />
+              <img src="${escapeHtml(unit.photoUrl)}" alt="Unit photo" class="photo" />
             </div>
           ` : ''}
 

@@ -18,6 +18,8 @@ interface WarehouseContextType {
   setFilterZone: (zone: string) => void;
   sortBy: string;
   setSortBy: (sort: string) => void;
+  restoreData: (units: Unit[], layout: WarehouseLayout) => void;
+  storageError: string | null;
 }
 
 const WarehouseContext = createContext<WarehouseContextType | undefined>(undefined);
@@ -63,13 +65,28 @@ export function WarehouseProvider({ children }: { children: ReactNode }) {
   const [filterZone, setFilterZone] = useState('');
   const [sortBy, setSortBy] = useState('dateAdded');
 
-  // Save to localStorage whenever units or layout change
+  const [storageError, setStorageError] = useState<string | null>(null);
+
+  // Save to localStorage whenever units or layout change.
+  // setItem throws when storage is full; surface that instead of losing data silently.
+  const save = (key: string, value: unknown) => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      setStorageError(null);
+    } catch {
+      setStorageError(
+        'Your latest changes could not be saved: browser storage is full. ' +
+        'Download a backup now, then remove photos or old units to free up space.'
+      );
+    }
+  };
+
   useEffect(() => {
-    localStorage.setItem('warehouse-units', JSON.stringify(units));
+    save('warehouse-units', units);
   }, [units]);
 
   useEffect(() => {
-    localStorage.setItem('warehouse-layout', JSON.stringify(layout));
+    save('warehouse-layout', layout);
   }, [layout]);
 
   const addUnit = (unit: Unit) => {
@@ -95,6 +112,12 @@ export function WarehouseProvider({ children }: { children: ReactNode }) {
     setLayout({ ...layout, ...updates });
   };
 
+  const restoreData = (restoredUnits: Unit[], restoredLayout: WarehouseLayout) => {
+    setUnits(restoredUnits);
+    setLayout(restoredLayout);
+    setSelectedUnit(null);
+  };
+
   return (
     <WarehouseContext.Provider
       value={{
@@ -114,6 +137,8 @@ export function WarehouseProvider({ children }: { children: ReactNode }) {
         setFilterZone,
         sortBy,
         setSortBy,
+        restoreData,
+        storageError,
       }}
     >
       {children}

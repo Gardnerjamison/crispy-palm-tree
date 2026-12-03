@@ -7,6 +7,7 @@ import { EditUnitPage } from './components/EditUnitPage';
 import { UnitDetailPage } from './components/UnitDetailPage';
 import { ExportButton } from './components/ExportButton';
 import { PrintButton } from './components/PrintButton';
+import { BackupButton } from './components/BackupButton';
 import { LayoutBuilder } from './components/LayoutBuilder';
 import { InventoryValue } from './components/InventoryValue';
 import type { Unit } from './types';
@@ -16,7 +17,7 @@ function AppContent() {
   const [showAddUnit, setShowAddUnit] = useState(false);
   const [editingUnit, setEditingUnit] = useState<Unit | null>(null);
   const [viewingUnit, setViewingUnit] = useState<Unit | null>(null);
-  const { layout, updateLayout } = useWarehouse();
+  const { layout, updateLayout, storageError } = useWarehouse();
 
   if (showLayoutBuilder) {
     return (
@@ -79,6 +80,7 @@ function AppContent() {
               </h1>
             </div>
             <div className="flex gap-2">
+              <BackupButton />
               <PrintButton />
               <ExportButton />
             </div>
@@ -87,6 +89,20 @@ function AppContent() {
         <p className="text-white text-sm mt-2 ml-1" style={{ textShadow: '1px 1px 2px rgba(0,0,0,0.5)' }}>
           Track equipment locations and manage inventory
         </p>
+        {storageError && (
+          <div
+            role="alert"
+            className="mt-2 p-3 rounded font-bold text-sm"
+            style={{
+              background: '#fff3cd',
+              border: '2px solid #b22222',
+              color: '#7a0000',
+              fontFamily: 'Tahoma, sans-serif'
+            }}
+          >
+            {storageError}
+          </div>
+        )}
       </header>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">

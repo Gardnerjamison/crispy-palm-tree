@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { compressImage } from '../utils/image';
 import { useWarehouse } from '../context/WarehouseContext';
 import type { Unit, FloorLocation, RackLocation } from '../types';
 
@@ -29,20 +30,14 @@ export function AddUnitPage({ onClose }: AddUnitPageProps) {
 
   const selectedZone = layout.zones.find(z => z.id === zone);
 
-  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      // Check file size (limit to 10MB)
-      if (file.size > 10 * 1024 * 1024) {
-        alert('Photo must be less than 10MB');
-        return;
-      }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoUrl(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    try {
+      // Shrink before storing so photos don't fill up browser storage
+      setPhotoUrl(await compressImage(file));
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Could not process that photo');
     }
   };
 
